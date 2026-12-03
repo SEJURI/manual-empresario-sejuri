@@ -349,7 +349,9 @@ html,body{margin:0;padding:0;background:#f7f7f7}
 
     <!-- ABA: DÚVIDAS -->
     <section class="mnl-panel" id="mnl-p-duvidas" data-tab="duvidas" role="tabpanel">
-      <h2 class="mnl-h2">Dúvidas frequentes</h2>
+      <h2 class="mnl-h2">Dúvidas e Contato</h2>
+      <div class="mnl-card" id="mnl-interesse-contato" hidden></div>
+      <h3 class="mnl-h3">Dúvidas frequentes</h3>
       <div id="mnl-faq"></div>
       <h3 class="mnl-h3">Glossário</h3>
       <div id="mnl-gl"></div>
@@ -398,7 +400,7 @@ html,body{margin:0;padding:0;background:#f7f7f7}
 <script>
 window.EDITAL = {
   "meta": {
-    "manualVersao": "1",
+    "manualVersao": "2",
     "geradoEm": "02/12/2026"
   },
   "numero": "002/2026",
@@ -422,6 +424,10 @@ window.EDITAL = {
     "mostrarAbaInteresse": false
   },
   "telefonePrincipal": "Penitenciária Agrícola de Chapecó: (49) 2049-9760 / 2049-9770; Penitenciária Industrial de Chapecó: (49) 2049-9713; Penitenciária da Região de Curitibanos: (49) 3412-3300; Penitenciária Industrial de São Cristóvão do Sul: (49) 3412-3190 / 3412-3174 / 3412-3172",
+  "contatoInteresse": {
+    "email": "setrab@pp.sc.gov.br",
+    "assunto": "PARCERIA LABORAL - EMPRESÁRIO INTERESSADO"
+  },
   "escopo": {
     "resumo": "Parceria laboral em item único para ofertar de 435 a 990 postos de trabalho remunerado a presos em 10 galpões já edificados de quatro penitenciárias, com concessão de uso onerosa de maquinários públicos.",
     "unidadesResumo": "Fundos Rotativos da Região Serrana e do Oeste, com quatro penitenciárias em Chapecó e São Cristóvão do Sul",
@@ -725,7 +731,7 @@ window.EDITAL = {
     },
     {
       "pergunta": "Quem custeia energia e água?",
-      "resposta": "Governo federal"
+      "resposta": "Governo Estadual, com as limitações comentadas no edital"
     },
     {
       "pergunta": "É possível reduzir o número de vagas?",
@@ -1038,6 +1044,7 @@ window.EDITAL = {
     var ag = par.agua || {};
     var pt = par.pontuacao || {};
     var pz = par.prazosDiasUteis || {};
+    var ci = raw.contatoInteresse || {};
 
     var energiaAplicavel = en.aplicavel !== false;
     var faixas = Array.isArray(en.faixas) && en.faixas.length ? en.faixas : [
@@ -1068,6 +1075,10 @@ window.EDITAL = {
       regime: raw.regime || "Interno",
       orgao: raw.orgao || "SEJURI/SC",
       telefonePrincipal: raw.telefonePrincipal || "",
+      contatoInteresse: {
+        email: String(ci.email != null ? ci.email : "setrab@pp.sc.gov.br").trim(),
+        assunto: String(ci.assunto != null ? ci.assunto : "PARCERIA LABORAL - EMPRESÁRIO INTERESSADO").trim()
+      },
       datas: {
         publicacao: datas.publicacao || "",
         inicioPropostas: datas.inicioPropostas || "",
@@ -1521,7 +1532,7 @@ window.EDITAL = {
     ["pptc", "PPTC"],
     ["decl", "Declarações"],
     ["prazos", "Prazos e pontuação"],
-    ["duvidas", "Dúvidas"]
+    ["duvidas", "Dúvidas e Contato"]
   ];
   if (EDITAL.ui.mostrarAbaInteresse) {
     ABAS.push(["interesse", "Empresários interessados"]);
@@ -1629,7 +1640,7 @@ window.EDITAL = {
       ["Unidades", EDITAL.escopo.unidadesResumo || (EDITAL.escopo.unidades.length ? EDITAL.escopo.unidades.length + " unidade(s)" : "Conforme edital")],
       ["Espaço", EDITAL.escopo.espacoResumo || "Conforme edital"],
       ["Propostas", EDITAL.datas.janelaTexto || "Conforme edital"],
-      ["Contato", EDITAL.telefonePrincipal || (EDITAL.contatos[0] ? EDITAL.contatos[0].valor : "Consultar aba Dúvidas")]
+      ["Contato", EDITAL.telefonePrincipal || (EDITAL.contatos[0] ? EDITAL.contatos[0].valor : "Consultar aba Dúvidas e Contato")]
     ];
     $("facts").innerHTML = fatos.map(function (f) {
       return '<div class="mnl-fact"><b>' + esc(f[0]) + "</b>" + esc(f[1]) + "</div>";
@@ -2289,7 +2300,24 @@ window.EDITAL = {
     return '<details class="mnl-q"><summary>' + esc(p) + "</summary><div>" + corpo + "</div></details>";
   }
 
+  function renderContatoInteresse() {
+    var box = $("interesse-contato"), c = EDITAL.contatoInteresse;
+    if (!filled(c.email)) { box.hidden = true; return; }
+    var para = encodeURIComponent(c.email).replace(/%40/g, "@"), assunto = encodeURIComponent(c.assunto);
+    var mailto = "mailto:" + para + "?subject=" + assunto;
+    var outlook = "https://outlook.office.com/mail/deeplink/compose?to=" + encodeURIComponent(c.email) + "&subject=" + assunto;
+    box.innerHTML = '<h3 class="mnl-h3">Tem interesse em ser parceiro?</h3>' +
+      "<p>Caso você tenha interesse no edital e ele não esteja aberto, envie um e-mail para a SEJURI sinalizando seu interesse.</p>" +
+      "<p><b>E-mail:</b> " + esc(c.email) + (filled(c.assunto) ? "<br><b>Assunto:</b> " + esc(c.assunto) : "") + "</p>" +
+      '<div class="mnl-row-actions mnl-no-print">' +
+      '<a class="mnl-btn" href="' + esc(mailto) + '" target="_blank" rel="noopener">Quero ser parceiro (e-mail)</a>' +
+      '<a class="mnl-btn mnl-btn--ghost" href="' + esc(outlook) + '" target="_blank" rel="noopener">Abrir no Outlook Web</a>' +
+      "</div>";
+    box.hidden = false;
+  }
+
   function renderDuvidas() {
+    renderContatoInteresse();
     var todas = MNL_FAQ_GERAL.concat(EDITAL.faqEdital);
     $("faq").innerHTML = todas.map(faqItemHtml).join("");
     $("gl").innerHTML = MNL_GLOSSARIO.map(function (g) {
